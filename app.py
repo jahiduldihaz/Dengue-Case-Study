@@ -193,3 +193,4 @@ if g["week"] > WEEKS:
         st.success("💰 মিতব্যয়ী: বাজেটের ৩০ শতাংশ বাঁচিয়েছ।")
     if larva_count < 10 and not never_full and not saver:
         st.info("এবার কোনো ব্যাজ মেলেনি। আবার খেলে দেখো, লার্ভা অভিযান আগেভাগে দিলে ফল ভালো।")
+st.sidebar.image("logo.png", use_container_width=True)
