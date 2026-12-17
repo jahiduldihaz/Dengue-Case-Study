@@ -329,8 +329,6 @@ h1{animation:none !important;background:none !important;-webkit-text-fill-color:
 </style>
 """, unsafe_allow_html=True)
 
-
-```python
 st.markdown("""
 <style>
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
