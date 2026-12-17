@@ -158,3 +158,38 @@ with t3:
 
 **শিক্ষকদের জন্য:** সাইডবারে বাজেট, R, ধারণক্ষমতা বদলানো যায়, আর নিজের এলাকার সিএসভি আপলোড করা যায়।
 """)
+
+st.divider()
+st.header("🗺️ ঢাকার ম্যাপ ও অর্জন")
+
+coords = {
+    "মিরপুর": (23.8223, 90.3654),
+    "মোহাম্মদপুর": (23.7662, 90.3589),
+    "ধানমন্ডি": (23.7461, 90.3742),
+    "বাড্ডা": (23.7806, 90.4265),
+    "যাত্রাবাড়ী": (23.7104, 90.4344),
+}
+rows = [
+    {"lat": coords[w][0], "lon": coords[w][1], "size": max(c, 1) * 8}
+    for w, c in g["cases"].items() if w in coords
+]
+if rows:
+    st.map(pd.DataFrame(rows), size="size")
+
+load = sum(g["cases"].values()) / p["cap"]
+st.write("🏥 হাসপাতালের ভরার মাত্রা")
+st.progress(min(1.0, load))
+
+if g["week"] > WEEKS:
+    st.subheader("🏅 তোমার অর্জন")
+    larva_count = sum(e["সিদ্ধান্ত"].count("লার্ভা অভিযান") for e in g["log"])
+    never_full = not any(e["হাসপাতাল ভরা"] for e in g["log"])
+    saver = g["spent"] < 0.7 * p["budget"] * WEEKS
+    if larva_count >= 10:
+        st.success("🛡️ লার্ভা যোদ্ধা: তুমি উৎসেই মশা থামিয়েছ।")
+    if never_full:
+        st.success("🏥 হাসপাতাল রক্ষক: একবারও হাসপাতাল ভরেনি।")
+    if saver:
+        st.success("💰 মিতব্যয়ী: বাজেটের ৩০ শতাংশ বাঁচিয়েছ।")
+    if larva_count < 10 and not never_full and not saver:
+        st.info("এবার কোনো ব্যাজ মেলেনি। আবার খেলে দেখো, লার্ভা অভিযান আগেভাগে দিলে ফল ভালো।")
