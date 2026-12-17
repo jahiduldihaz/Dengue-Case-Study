@@ -328,3 +328,36 @@ st.markdown("""
 h1{animation:none !important;background:none !important;-webkit-text-fill-color:#1e3a8a !important;color:#1e3a8a !important;}
 </style>
 """, unsafe_allow_html=True)
+
+বুঝেছি, অ্যাপলের মতো পরিষ্কার, কিন্তু প্রাণবন্ত। এই অংশটা সবার শেষে জুড়ে দাও। এতে আছে নরম নীল আর সবুজাভ আভা, কাচের মতো কার্ড, ধীরে ফুটে ওঠা অ্যানিমেশন, রঙ বদলানো শিরোনাম, আর কোণে দুটো মশা আস্তে আস্তে ভাসছে।
+
+```python
+st.markdown("""
+<style>
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(6deg)}}
+@keyframes sheen{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+
+.stApp{background:radial-gradient(1200px 600px at 10% -10%,#e0e7ff 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#ccfbf1 0,transparent 55%),#f8fafc !important;animation:none !important;}
+.block-container{animation:fadeUp .7s ease both;}
+
+h1{background:linear-gradient(90deg,#1e3a8a,#0ea5e9,#14b8a6,#1e3a8a) !important;background-size:200% auto !important;-webkit-background-clip:text !important;-webkit-text-fill-color:transparent !important;animation:sheen 8s linear infinite !important;font-weight:800 !important;}
+
+[data-testid="stMetric"]{background:rgba(255,255,255,.75) !important;backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,.25);border-left:5px solid #0ea5e9 !important;border-radius:16px !important;box-shadow:0 6px 24px rgba(30,64,175,.10) !important;transition:transform .3s,box-shadow .3s;}
+[data-testid="stMetric"]:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(14,165,233,.22) !important;}
+
+.stButton>button{background:linear-gradient(90deg,#2563eb,#14b8a6) !important;color:#fff !important;border:none !important;border-radius:12px !important;font-weight:700 !important;transition:transform .2s,box-shadow .2s;}
+.stButton>button:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 22px rgba(20,184,166,.35);}
+
+button[data-baseweb="tab"]{font-weight:600;font-size:1.02rem;}
+button[data-baseweb="tab"][aria-selected="true"]{color:#1d4ed8;}
+.stProgress>div>div>div>div{background:linear-gradient(90deg,#14b8a6,#2563eb) !important;}
+
+.mz{position:fixed;pointer-events:none;z-index:999;opacity:.85;animation:bob 4.5s ease-in-out infinite;}
+</style>
+<div class="mz" style="right:28px;bottom:28px;font-size:34px;">🦟</div>
+<div class="mz" style="left:26px;top:96px;font-size:24px;animation-duration:6s;animation-delay:-2s;">🦟</div>
+""", unsafe_allow_html=True)
+```
+
+সেভ আর কমিট করে রিফ্রেশ দিয়ে দেখো। কেমন লাগল বলো।
