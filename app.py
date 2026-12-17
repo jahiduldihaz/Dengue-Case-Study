@@ -329,7 +329,6 @@ h1{animation:none !important;background:none !important;-webkit-text-fill-color:
 </style>
 """, unsafe_allow_html=True)
 
-বুঝেছি, অ্যাপলের মতো পরিষ্কার, কিন্তু প্রাণবন্ত। এই অংশটা সবার শেষে জুড়ে দাও। এতে আছে নরম নীল আর সবুজাভ আভা, কাচের মতো কার্ড, ধীরে ফুটে ওঠা অ্যানিমেশন, রঙ বদলানো শিরোনাম, আর কোণে দুটো মশা আস্তে আস্তে ভাসছে।
 
 ```python
 st.markdown("""
@@ -360,4 +359,3 @@ button[data-baseweb="tab"][aria-selected="true"]{color:#1d4ed8;}
 """, unsafe_allow_html=True)
 ```
 
-সেভ আর কমিট করে রিফ্রেশ দিয়ে দেখো। কেমন লাগল বলো।
