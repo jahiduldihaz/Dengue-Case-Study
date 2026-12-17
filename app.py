@@ -2,7 +2,21 @@ import streamlit as st
 import pandas as pd
 
 st.set_page_config(page_title="ডেঙ্গু আউটব্রেক সিমুলেটর", page_icon="🦟", layout="wide")
-
+st.markdown("""
+<style>
+.navbar{position:sticky;top:0;z-index:99;display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;margin:8px 0 18px 0;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 4px 16px rgba(30,64,175,.12);}
+.navbar a{text-decoration:none;color:#1e3a8a;font-weight:600;padding:6px 14px;border-radius:999px;background:#eef2ff;transition:.2s;}
+.navbar a:hover{background:linear-gradient(90deg,#2563eb,#14b8a6);color:#fff;transform:translateY(-2px);}
+</style>
+<div class="navbar">
+<a href="#sec-game">🎮 সিমুলেশন</a>
+<a href="#sec-map">🗺️ ম্যাপ</a>
+<a href="#sec-learn">🦠 ডেঙ্গু জানো</a>
+<a href="#sec-case">🔬 তদন্ত</a>
+<a href="#sec-quiz">📝 কুইজ</a>
+</div>
+<div id="sec-game"></div>
+""", unsafe_allow_html=True)
 WEEKS = 12
 COST = {"ফগিং": 20, "লার্ভা অভিযান": 35, "সচেতনতা প্রচার": 10}
 DEFAULT = pd.DataFrame({
