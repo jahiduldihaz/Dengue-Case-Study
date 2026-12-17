@@ -1,49 +1,160 @@
 import streamlit as st
 import pandas as pd
-import numpy as np
 
-st.title("ঢাকার ডেঙ্গু আউটব্রেক: কেস স্টাডি")
-st.caption("তৈরি করেছেন: তোমার নাম, নর্থ সাউথ ইউনিভার্সিটি")
+st.set_page_config(page_title="ডেঙ্গু আউটব্রেক সিমুলেটর", page_icon="🦟", layout="wide")
+
+WEEKS = 12
+COST = {"ফগিং": 20, "লার্ভা অভিযান": 35, "সচেতনতা প্রচার": 10}
+DEFAULT = pd.DataFrame({
+    "ward": ["মিরপুর", "মোহাম্মদপুর", "ধানমন্ডি", "বাড্ডা", "যাত্রাবাড়ী"],
+    "cases": [12, 9, 6, 15, 18],
+    "population": [90000, 70000, 60000, 80000, 100000],
+})
 
 with st.sidebar:
-    st.header("শিক্ষকদের জন্য")
-    st.write("নিজের ডেটা আপলোড করুন। প্রথম কলামে সপ্তাহ, বাকি কলামে এলাকার নাম ও কেস সংখ্যা।")
-    up = st.file_uploader("সিএসভি ফাইল", type="csv")
+    st.header("⚙️ শিক্ষক প্যানেল")
+    budget0 = st.slider("সাপ্তাহিক বাজেট", 30, 150, 80, 5)
+    r0 = st.slider("সংক্রমণের হার (R)", 1.1, 1.8, 1.4, 0.05)
+    rain0 = st.checkbox("৫ থেকে ৭ সপ্তাহে ভারী বৃষ্টি", True)
+    cap0 = st.slider("হাসপাতালের সাপ্তাহিক ধারণক্ষমতা", 100, 1000, 400, 50)
+    up = st.file_uploader("নিজের এলাকার ডেটা (সিএসভি: ward, cases, population)", type="csv")
+    restart = st.button("🔄 নতুন করে শুরু")
+    st.caption("সেটিং বদলালে নতুন করে শুরু চাপুন।")
 
+df = DEFAULT
 if up is not None:
-    data = pd.read_csv(up, index_col=0)
-    st.success("আপনার ডেটা ব্যবহার হচ্ছে।")
-else:
-    st.info("এই ডেটা শেখার জন্য বানানো, আসল রিপোর্ট নয়।")
-    wards = ["মিরপুর", "মোহাম্মদপুর", "ধানমন্ডি", "বাড্ডা", "যাত্রাবাড়ী"]
-    rng = np.random.default_rng(7)
-    weeks = np.arange(1, 13)
-    data = pd.DataFrame(
-        {w: (rng.integers(2, 10, 12) + weeks * rng.integers(1, 6)) for w in wards},
-        index=weeks,
+    try:
+        tmp = pd.read_csv(up)
+        if {"ward", "cases", "population"} <= set(tmp.columns):
+            df = tmp
+        else:
+            st.sidebar.error("কলামের নাম ward, cases, population হতে হবে।")
+    except Exception:
+        st.sidebar.error("ফাইলটি পড়া গেল না।")
+
+def init():
+    st.session_state.g = dict(
+        week=1,
+        cases={w: float(c) for w, c in zip(df.ward, df.cases)},
+        larvae={w: 0.0 for w in df.ward},
+        aware={w: 0.0 for w in df.ward},
+        hist=[], log=[], deaths=0.0, spent=0,
+        p=dict(budget=budget0, r=r0, rain=rain0, cap=cap0),
     )
 
-if "score" not in st.session_state:
-    st.session_state.score = 0
+if "g" not in st.session_state or restart:
+    init()
+g = st.session_state.g
+p = g["p"]
 
-area = st.selectbox("এলাকা বেছে নাও", list(data.columns))
-last = int(data.index.max())
-upto = st.slider("কত সপ্তাহ পর্যন্ত দেখবে", int(data.index.min()), last, min(6, last))
-st.line_chart(data[area].loc[:upto])
-st.write("এই সপ্তাহে কেস:", int(data[area].loc[upto]))
+def bump(wk):
+    return 0.2 if (p["rain"] and 5 <= wk <= 7) else 0.0
 
-choice = st.radio(
-    "তুমি কী ব্যবস্থা নেবে?",
-    ["ফগিং", "জমা পানি পরিষ্কার অভিযান", "সচেতনতা প্রচার"],
-)
-if st.button("সিদ্ধান্ত জমা দাও"):
-    if choice == "জমা পানি পরিষ্কার অভিযান":
-        st.session_state.score += 10
-        st.success("ভালো সিদ্ধান্ত। লার্ভা মূল উৎসেই শেষ হবে। +১০")
-    elif choice == "সচেতনতা প্রচার":
-        st.session_state.score += 5
-        st.info("কাজে লাগবে, তবে একা যথেষ্ট নয়। +৫")
+def baseline():
+    c = {w: float(x) for w, x in zip(df.ward, df.cases)}
+    out = []
+    for wk in range(1, WEEKS + 1):
+        tot = sum(c.values())
+        out.append(tot)
+        c = {w: v * (p["r"] + bump(wk)) + 0.03 * (tot - v) for w, v in c.items()}
+    return out
+
+def step(plan, cost):
+    wk = g["week"]
+    tot = sum(g["cases"].values())
+    g["hist"].append({"সপ্তাহ": wk, **{w: round(c) for w, c in g["cases"].items()}})
+    new = {}
+    for w, c in g["cases"].items():
+        acts = plan[w]
+        g["larvae"][w] = min(0.4, g["larvae"][w] * 0.95 + (0.12 if "লার্ভা অভিযান" in acts else 0))
+        g["aware"][w] = min(0.15, g["aware"][w] * 0.9 + (0.05 if "সচেতনতা প্রচার" in acts else 0))
+        fog = 0.06 if "ফগিং" in acts else 0
+        r = max(0.5, p["r"] + bump(wk) - g["larvae"][w] - g["aware"][w] - fog)
+        new[w] = c * r + 0.03 * (tot - c)
+    cfr = 0.005 if tot <= p["cap"] else 0.015
+    g["deaths"] += tot * cfr
+    g["spent"] += cost
+    g["log"].append({"সপ্তাহ": wk, "মোট কেস": round(tot), "খরচ": cost,
+                     "হাসপাতাল ভরা": tot > p["cap"],
+                     "সিদ্ধান্ত": "; ".join(f"{w}: {', '.join(a) or 'কিছু না'}" for w, a in plan.items())})
+    g["cases"] = new
+    g["week"] += 1
+
+st.title("🦟 ঢাকার ডেঙ্গু আউটব্রেক সিমুলেটর")
+st.caption("তৈরি করেছেন: জাহিদুল দিহাজ, নর্থ সাউথ ইউনিভার্সিটি | সব ডেটা শেখার জন্য বানানো, আসল রিপোর্ট নয়।")
+
+t1, t2, t3 = st.tabs(["🎮 সিমুলেশন", "📊 বিশ্লেষণ", "📘 পদ্ধতি"])
+
+with t1:
+    if g["week"] <= WEEKS:
+        wk = g["week"]
+        tot = sum(g["cases"].values())
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("সপ্তাহ", f"{wk} / {WEEKS}")
+        c2.metric("এই সপ্তাহের মোট কেস", int(tot))
+        c3.metric("হাসপাতালের ব্যবহার", f"{int(100 * tot / p['cap'])}%")
+        c4.metric("আনুমানিক মৃত্যু", int(g["deaths"]))
+        if bump(wk) > 0:
+            st.warning("🌧️ ভারী বৃষ্টি চলছে, মশা বাড়ছে।")
+        if tot > p["cap"]:
+            st.error("🏥 হাসপাতাল ভরে গেছে, মৃত্যুর ঝুঁকি তিন গুণ।")
+        st.subheader(f"সপ্তাহ {wk}: প্রতি ওয়ার্ডে ব্যবস্থা বেছে নাও")
+        st.write(f"সাপ্তাহিক বাজেট {p['budget']}। খরচ: ফগিং ২০, লার্ভা অভিযান ৩৫, সচেতনতা ১০।")
+        cols = st.columns(len(df))
+        plan = {}
+        for col, (w, pop) in zip(cols, zip(df.ward, df.population)):
+            with col:
+                st.markdown(f"**{w}**")
+                st.write(f"কেস: {int(g['cases'][w])}")
+                st.caption(f"১০ হাজারে {10000 * g['cases'][w] / pop:.1f}")
+                plan[w] = st.multiselect("ব্যবস্থা", list(COST), key=f"{w}_{wk}")
+        cost = sum(COST[a] for acts in plan.values() for a in acts)
+        st.info(f"মোট খরচ: {cost} / {p['budget']}")
+        if st.button("✅ সপ্তাহ শেষ করো"):
+            if cost > p["budget"]:
+                st.error("বাজেটের বেশি খরচ হয়ে যাচ্ছে।")
+            else:
+                step(plan, cost)
+                st.rerun()
+        if g["hist"]:
+            st.line_chart(pd.DataFrame(g["hist"]).set_index("সপ্তাহ"))
     else:
-        st.warning("ফগিং শুধু বড় মশা মারে, লার্ভা থাকে। +০")
+        mine = [sum(v for k, v in h.items() if k != "সপ্তাহ") for h in g["hist"]]
+        base = baseline()
+        averted = sum(base) - sum(mine)
+        ratio = averted / sum(base)
+        grade = "A" if ratio > 0.6 else "B" if ratio > 0.4 else "C" if ratio > 0.2 else "D"
+        st.success("🏁 ১২ সপ্তাহ শেষ! তোমার রিপোর্ট")
+        a, b, c, d = st.columns(4)
+        a.metric("মোট কেস", int(sum(mine)))
+        b.metric("আটকানো কেস", int(averted))
+        c.metric("আনুমানিক মৃত্যু", int(g["deaths"]))
+        d.metric("গ্রেড", grade)
+        st.write(f"মোট খরচ {g['spent']}। প্রতি ১০০ খরচে আটকানো কেস প্রায় {100 * averted / max(g['spent'], 1):.0f}।")
+        st.line_chart(pd.DataFrame({"তোমার সিদ্ধান্তে": mine, "কিছু না করলে": base}, index=range(1, WEEKS + 1)))
+        logdf = pd.DataFrame(g["log"])
+        st.dataframe(logdf, use_container_width=True)
+        st.download_button("⬇️ ফলাফল ডাউনলোড", logdf.to_csv(index=False).encode("utf-8-sig"), "result.csv")
 
-st.metric("তোমার স্কোর", st.session_state.score)
+with t2:
+    if g["hist"]:
+        h = pd.DataFrame(g["hist"]).set_index("সপ্তাহ")
+        st.write("ওয়ার্ড ধরে সাপ্তাহিক কেস")
+        st.area_chart(h)
+        st.write("বর্তমান কেস, ওয়ার্ড অনুযায়ী")
+        st.bar_chart(pd.Series({w: round(c) for w, c in g["cases"].items()}))
+        st.dataframe(h, use_container_width=True)
+    else:
+        st.info("আগে সিমুলেশনে অন্তত এক সপ্তাহ খেলো।")
+
+with t3:
+    st.markdown("""
+**মডেল কীভাবে কাজ করে**
+- প্রতি সপ্তাহে কেস গুণ হয় একটি কার্যকর হার (R) দিয়ে। ভারী বৃষ্টিতে R বাড়ে।
+- লার্ভা অভিযান R সবচেয়ে বেশি কমায় এবং কয়েক সপ্তাহ টিকে থাকে।
+- সচেতনতা ধীরে কাজ করে, ফগিং শুধু ওই সপ্তাহে সামান্য কমায়।
+- এক ওয়ার্ডের কেস পাশের ওয়ার্ডে ছড়ায়।
+- সাপ্তাহিক কেস হাসপাতালের ধারণক্ষমতা ছাড়ালে মৃত্যুর হার বাড়ে।
+
+**শিক্ষকদের জন্য:** সাইডবারে বাজেট, R, ধারণক্ষমতা বদলানো যায়, আর নিজের এলাকার সিএসভি আপলোড করা যায়।
+""")
