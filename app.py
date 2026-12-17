@@ -355,5 +355,4 @@ button[data-baseweb="tab"][aria-selected="true"]{color:#1d4ed8;}
 <div class="mz" style="right:28px;bottom:28px;font-size:34px;">🦟</div>
 <div class="mz" style="left:26px;top:96px;font-size:24px;animation-duration:6s;animation-delay:-2s;">🦟</div>
 """, unsafe_allow_html=True)
-```
 
