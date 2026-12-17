@@ -321,3 +321,10 @@ with st.expander("📋 এপিডেমিওলজির ধাপ: সিম
 3. **সিদ্ধান্ত:** সীমিত সম্পদ কোথায় দেবে, ঠিক করা।
 4. **মূল্যায়ন:** কিছু না করলে কী হতো, তার সাথে তুলনা।
 """)
+st.markdown("""
+<style>
+.rain,.sky,.veh,.m,.tick{display:none !important;}
+.stApp{animation:none !important;background:#f8fafc !important;}
+h1{animation:none !important;background:none !important;-webkit-text-fill-color:#1e3a8a !important;color:#1e3a8a !important;}
+</style>
+""", unsafe_allow_html=True)
