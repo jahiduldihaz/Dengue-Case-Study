@@ -355,4 +355,85 @@ button[data-baseweb="tab"][aria-selected="true"]{color:#1d4ed8;}
 <div class="mz" style="right:28px;bottom:28px;font-size:34px;">🦟</div>
 <div class="mz" style="left:26px;top:96px;font-size:24px;animation-duration:6s;animation-delay:-2s;">🦟</div>
 """, unsafe_allow_html=True)
+st.divider()
+st.header("🔬 আউটব্রেক তদন্ত: নিজে বিশ্লেষণ করো")
+st.write("তুমি একজন স্বাস্থ্য কর্মকর্তা। চার সপ্তাহের ডেটা তোমার সামনে। হিসাব করে সিদ্ধান্ত নাও।")
 
+inv = pd.DataFrame({
+    "ওয়ার্ড": ["মিরপুর", "মোহাম্মদপুর", "ধানমন্ডি", "বাড্ডা", "যাত্রাবাড়ী"],
+    "জনসংখ্যা": [90000, 70000, 60000, 80000, 100000],
+    "সপ্তাহ ১": [20, 15, 6, 25, 30],
+    "সপ্তাহ ২": [28, 16, 9, 30, 33],
+    "সপ্তাহ ৩": [40, 17, 14, 34, 36],
+    "সপ্তাহ ৪": [58, 18, 22, 40, 39],
+}).set_index("ওয়ার্ড")
+inv["মোট কেস"] = inv[["সপ্তাহ ১", "সপ্তাহ ২", "সপ্তাহ ৩", "সপ্তাহ ৪"]].sum(axis=1)
+rain = pd.DataFrame({"বৃষ্টি (মিমি)": [20, 85, 140, 60]}, index=["সপ্তাহ ১", "সপ্তাহ ২", "সপ্তাহ ৩", "সপ্তাহ ৪"])
+
+c1, c2 = st.columns([3, 2])
+with c1:
+    st.dataframe(inv, use_container_width=True)
+with c2:
+    st.bar_chart(rain)
+
+st.subheader("ধাপ ১: হার বের করো")
+st.write("আক্রান্তের হার প্রতি ১০,০০০ মানুষে = মোট কেস ÷ জনসংখ্যা × ১০,০০০।")
+sel = st.selectbox("একটা ওয়ার্ড বেছে নাও", list(inv.index), key="inv_sel")
+ans1 = st.number_input("তোমার হিসাব (দশমিক এক ঘর)", value=0.0, step=0.1, key="inv_a1")
+if st.button("যাচাই করো", key="inv_b1"):
+    right = inv.loc[sel, "মোট কেস"] / inv.loc[sel, "জনসংখ্যা"] * 10000
+    if abs(ans1 - right) < 0.15:
+        st.success(f"সঠিক! {sel} এর হার {right:.1f}।")
+    else:
+        st.error(f"হয়নি। আবার চেষ্টা করো। সূত্র: {int(inv.loc[sel, 'মোট কেস'])} ÷ {int(inv.loc[sel, 'জনসংখ্যা'])} × ১০,০০০।")
+
+st.subheader("ধাপ ২: কোন ওয়ার্ডের হার সবচেয়ে বেশি?")
+rates = inv["মোট কেস"] / inv["জনসংখ্যা"] * 10000
+guess2 = st.radio("তোমার মত", list(inv.index), index=None, key="inv_g2")
+if guess2 and st.button("দেখো", key="inv_b2"):
+    top = rates.idxmax()
+    if guess2 == top:
+        st.success(f"ঠিক। {top} এর হার {rates[top]:.1f}। কিন্তু দেখো, বাড্ডার হার {rates['বাড্ডা']:.1f}, প্রায় সমান! এত কাছাকাছি হলে শুধু এই সংখ্যায় সিদ্ধান্ত নেওয়া কি নিরাপদ?")
+    else:
+        st.warning("কেসের সংখ্যা দেখে নয়, হার দেখে বেছেছ কি? ধাপ ১ এর সূত্রে সবগুলো হিসাব করে মিলিয়ে দেখো।")
+
+st.subheader("ধাপ ৩: কে সবচেয়ে দ্রুত বাড়ছে?")
+st.write("সপ্তাহ ৪ এর কেস ÷ সপ্তাহ ৩ এর কেস, মানে বৃদ্ধির গুণক। এটা ১ এর বেশি হলে বাড়ছে।")
+growth = inv["সপ্তাহ ৪"] / inv["সপ্তাহ ৩"]
+guess3 = st.radio("সবচেয়ে দ্রুত বাড়ছে কে?", list(inv.index), index=None, key="inv_g3")
+if guess3 and st.button("দেখো", key="inv_b3"):
+    fastest = growth.idxmax()
+    if guess3 == fastest:
+        st.success(f"ঠিক। {fastest} এর গুণক {growth[fastest]:.2f}।")
+    else:
+        st.warning("আবার হিসাব করো।")
+    st.write("এখন ভাবো: যেটা সবচেয়ে দ্রুত বাড়ছে আর যেটার হার সবচেয়ে বেশি, একই ওয়ার্ড কি? সীমিত বাজেটে কাকে আগে দেবে?")
+
+st.subheader("ধাপ ৪: বৃষ্টি কি কারণ?")
+st.write("ডেটায় সপ্তাহ ৩ এ বৃষ্টি সবচেয়ে বেশি, আর কেসও বেড়েই চলেছে।")
+guess4 = st.radio(
+    "এই চার সপ্তাহের ডেটা দিয়ে কী বলা যায়?",
+    ["প্রমাণিত, বৃষ্টিই কেস বাড়ায়",
+     "ইঙ্গিত আছে, কিন্তু মাত্র চার সপ্তাহে প্রমাণ হয় না, মশার ডিম থেকে প্রাপ্তবয়স্ক হতে সময় লাগে",
+     "বৃষ্টির সাথে কোনো সম্পর্ক নেই"],
+    index=None, key="inv_g4")
+if guess4 and st.button("দেখো", key="inv_b4"):
+    if guess4.startswith("ইঙ্গিত"):
+        st.success("সঠিক। বিলম্বিত প্রভাব আর অনেক সপ্তাহের ডেটা ছাড়া কারণ বলা যায় না। এটাই কনফাউন্ডিং থেকে সাবধান থাকার শিক্ষা।")
+    else:
+        st.error("খুব নিশ্চিত হয়ে গেছ। ডেটা মাত্র চার সপ্তাহের, আর সময়ের ব্যবধানও বিবেচনা করতে হবে।")
+
+st.subheader("ধাপ ৫: তোমার সুপারিশ")
+rec = st.text_area("কোন ওয়ার্ডে কী করবে আর কেন? হিসাবের সংখ্যা উল্লেখ করো।", height=140, key="inv_rec")
+st.write("নিজের লেখা মেলাও:")
+checks = [
+    st.checkbox("আমি হার ব্যবহার করেছি, শুধু কেসের সংখ্যা নয়", key="inv_c1"),
+    st.checkbox("আমি বৃদ্ধির গতি বিবেচনা করেছি", key="inv_c2"),
+    st.checkbox("আমি সীমিত বাজেটের কারণে অগ্রাধিকার ঠিক করেছি", key="inv_c3"),
+    st.checkbox("আমি ডেটার সীমাবদ্ধতা উল্লেখ করেছি (অল্প সময়, রিপোর্টে দেরি)", key="inv_c4"),
+    st.checkbox("আমি কী ঝুঁকি নিচ্ছি তা স্বীকার করেছি", key="inv_c5"),
+]
+st.progress(sum(checks) / 5)
+st.metric("যুক্তির মান", f"{sum(checks)} / 5")
+if sum(checks) == 5:
+    st.balloons()
