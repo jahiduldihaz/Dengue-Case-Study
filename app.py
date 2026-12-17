@@ -281,3 +281,43 @@ h2,h3{color:#4c1d95;}
 <div class="m" style="animation-duration:16s;animation-delay:-12s;">🦟</div>
 <div class="tick"><span>⚠️ খোলা ড্রেন, ডাবের খোসা, পুরনো টায়ার, ছাদের টব আর নির্মাণস্থলের জমা পানিতে এডিস মশা ডিম পাড়ে &nbsp;•&nbsp; 💧 সপ্তাহে একবার জমা পানি ফেলুন &nbsp;•&nbsp; 🧴 দিনে ও ভোরে মশারি আর রিপেল্যান্ট ব্যবহার করুন &nbsp;•&nbsp; 🏥 জ্বর তিন দিন থাকলে ডাক্তার দেখান</span></div>
 """, unsafe_allow_html=True)
+st.markdown("""
+<style>
+.stApp{background:#f8fafc;}
+[data-testid="stSidebar"]{background:#eef2ff;}
+h1{color:#1e3a8a;font-weight:800;}
+h2,h3{color:#1e40af;}
+[data-testid="stMetric"]{background:#fff;border-radius:12px;padding:14px;border-left:5px solid #2563eb;box-shadow:0 2px 10px rgba(15,23,42,.08);}
+.stButton>button{background:#2563eb;color:#fff;border:none;border-radius:8px;font-weight:600;}
+.stButton>button:hover{background:#1d4ed8;color:#fff;}
+</style>
+""", unsafe_allow_html=True)
+
+st.divider()
+st.header("🏙️ ঢাকার প্রেক্ষাপট: কেন বাড়ে ডেঙ্গু?")
+a, b = st.columns(2)
+with a:
+    st.subheader("ঝুঁকির কারণ")
+    st.markdown("""
+- **ঘনবসতি:** অল্প জায়গায় বেশি মানুষ, তাই সংক্রমণ দ্রুত ছড়ায়।
+- **খোলা ও আটকে যাওয়া ড্রেন:** বর্ষায় পানি জমে থাকে।
+- **নির্মাণস্থল:** খোলা জায়গায় পানি জমে, মশা ডিম পাড়ে।
+- **ছাদ ও বারান্দার টব, পুরনো টায়ার, ডাবের খোসা:** ছোট পাত্রেও এডিস প্রজনন করে।
+- **বৃষ্টির পরের সপ্তাহগুলো:** কেস বাড়ার সবচেয়ে ঝুঁকিপূর্ণ সময়।
+""")
+with b:
+    st.subheader("কার কী দায়িত্ব")
+    st.markdown("""
+- **সিটি করপোরেশন:** ড্রেন পরিষ্কার, লার্ভা জরিপ, ফগিং।
+- **স্বাস্থ্য বিভাগ:** কেস নজরদারি, হাসপাতাল প্রস্তুতি।
+- **বাড়ির মালিক ও নির্মাণ প্রতিষ্ঠান:** নিজের চত্বরে জমা পানি সরানো।
+- **সাধারণ মানুষ:** সপ্তাহে একবার পাত্র খালি করা, জ্বর হলে দ্রুত ডাক্তার।
+""")
+
+with st.expander("📋 এপিডেমিওলজির ধাপ: সিমুলেশনে তুমি যা করছ"):
+    st.markdown("""
+1. **নজরদারি:** কেসের সংখ্যা দেখা।
+2. **বিশ্লেষণ:** কোন ওয়ার্ডে কত দ্রুত বাড়ছে, তা তুলনা করা।
+3. **সিদ্ধান্ত:** সীমিত সম্পদ কোথায় দেবে, ঠিক করা।
+4. **মূল্যায়ন:** কিছু না করলে কী হতো, তার সাথে তুলনা।
+""")
