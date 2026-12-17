@@ -174,6 +174,7 @@ with t3:
 """)
 
 st.divider()
+st.markdown('<div id="sec-map"></div>', unsafe_allow_html=True)
 st.header("🗺️ ঢাকার ম্যাপ ও অর্জন")
 
 coords = {
@@ -237,6 +238,7 @@ QUIZ = [
 
 if g["week"] > WEEKS:
     st.divider()
+    st.markdown('<div id="sec-quiz"></div>', unsafe_allow_html=True)
     st.header("📝 শেখার পরীক্ষা")
     answers = []
     for i, (q, opts, ans, why) in enumerate(QUIZ):
@@ -452,6 +454,7 @@ st.metric("যুক্তির মান", f"{sum(checks)} / 5")
 if sum(checks) == 5:
     st.balloons()
 st.divider()
+st.markdown('<div id="sec-learn"></div>', unsafe_allow_html=True)
 st.header("🦠 ডেঙ্গু: ছড়ানো, রোগ, চিকিৎসা ও প্রতিরোধ")
 
 st.markdown("""
