@@ -243,3 +243,41 @@ if g["week"] > WEEKS:
             st.info("ভালো করেছ। ভুলগুলো দেখে আবার খেলো।")
         else:
             st.warning("আরেকবার খেলে ব্যাখ্যাগুলো পড়ো।")
+st.markdown("""
+<style>
+@keyframes aurora{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes rainmove{to{background-position:-40px 90px}}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes drive{from{left:-12%}to{left:112%}}
+@keyframes fly{0%{left:-5%;top:22%;transform:rotate(0deg)}25%{top:38%}50%{top:16%;transform:rotate(18deg)}75%{top:42%}100%{left:105%;top:26%;transform:rotate(0deg)}}
+@keyframes scroll{to{transform:translateX(-100%)}}
+
+.stApp{background:linear-gradient(120deg,#e0e7ff,#fce7f3,#cffafe,#fef9c3);background-size:400% 400%;animation:aurora 18s ease infinite;}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#ede9fe,#cffafe);}
+.block-container{padding-bottom:120px;}
+h1{background:linear-gradient(90deg,#7c3aed,#06b6d4,#f59e0b,#ec4899,#7c3aed);background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:aurora 6s linear infinite;font-weight:900;}
+h2,h3{color:#4c1d95;}
+[data-testid="stMetric"]{background:rgba(255,255,255,.72);backdrop-filter:blur(8px);border-radius:16px;padding:14px;border-top:5px solid #7c3aed;box-shadow:0 8px 24px rgba(124,58,237,.18);transition:.3s;}
+[data-testid="stMetric"]:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(236,72,153,.3);}
+.stButton>button{background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;border:none;border-radius:12px;font-weight:700;padding:.5rem 1.2rem;transition:.25s;}
+.stButton>button:hover{transform:scale(1.06);box-shadow:0 8px 20px rgba(236,72,153,.4);color:#fff;}
+
+.rain{position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(100deg,transparent 0 18px,rgba(59,130,246,.16) 18px 19px);background-size:40px 90px;animation:rainmove .7s linear infinite;}
+.sky{position:fixed;bottom:34px;left:0;width:100%;font-size:48px;opacity:.35;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:0;}
+.sky span{display:inline-block;letter-spacing:14px;animation:slide 45s linear infinite;}
+.veh{position:fixed;font-size:42px;pointer-events:none;z-index:999;animation:drive linear infinite;}
+.m{position:fixed;font-size:28px;pointer-events:none;z-index:999;animation:fly linear infinite;}
+.tick{position:fixed;bottom:0;left:0;width:100%;background:linear-gradient(90deg,#312e81,#6d28d9);color:#fde68a;padding:7px 0;z-index:1000;overflow:hidden;white-space:nowrap;font-weight:600;}
+.tick span{display:inline-block;padding-left:100%;animation:scroll 38s linear infinite;}
+</style>
+
+<div class="rain"></div>
+<div class="sky"><span>🏢🏬🕌🏗️🏙️🏢🏭🏬🕌🏗️🏙️🏢🏢🏬🕌🏗️🏙️🏢🏭🏬🕌🏗️🏙️🏢</span></div>
+<div class="veh" style="bottom:46px;animation-duration:17s;">🛺</div>
+<div class="veh" style="bottom:58px;animation-duration:12s;animation-delay:-6s;">🚌</div>
+<div class="veh" style="bottom:44px;animation-duration:22s;animation-delay:-11s;">🚲</div>
+<div class="m" style="animation-duration:13s;">🦟</div>
+<div class="m" style="animation-duration:19s;animation-delay:-7s;">🦟</div>
+<div class="m" style="animation-duration:16s;animation-delay:-12s;">🦟</div>
+<div class="tick"><span>⚠️ খোলা ড্রেন, ডাবের খোসা, পুরনো টায়ার, ছাদের টব আর নির্মাণস্থলের জমা পানিতে এডিস মশা ডিম পাড়ে &nbsp;•&nbsp; 💧 সপ্তাহে একবার জমা পানি ফেলুন &nbsp;•&nbsp; 🧴 দিনে ও ভোরে মশারি আর রিপেল্যান্ট ব্যবহার করুন &nbsp;•&nbsp; 🏥 জ্বর তিন দিন থাকলে ডাক্তার দেখান</span></div>
+""", unsafe_allow_html=True)
